@@ -9,17 +9,20 @@ import UIKit
 
 class ViewController: UIViewController {
 	
-	private let viewA = UIView()
-	private let viewB = UIView()
-	private let viewC = UIView()
-	private let viewD = UIView()
-	private let viewE = UIView()
+    private let viewA = CustomView(color: .lightGray, name: "A")
+    private let viewB = CustomView(color: .red, name: "B")
+    private let viewC = CustomView(color: .blue, name: "C")
+    private let viewD = CustomView(color: .yellow, name: "D")
+    private let viewE = CustomView(color: .green, name: "E")
+    private let bottomLabel = UILabel()
 	
 	override func viewDidLoad() {
 		super.viewDidLoad()
 		addSubViews()
 		setupViews()
 		addLabels()
+        setupBottomLabel()
+        setupDelegates()
 		setupLayout()
 	}
 }
@@ -32,16 +35,19 @@ private extension ViewController {
 		viewA.addSubview(viewC)
 		viewB.addSubview(viewD)
 		viewC.addSubview(viewE)
+        view.addSubview(bottomLabel)
 	}
 	
+    func setupDelegates() {
+        viewA.delegate = self
+        viewB.delegate = self
+        viewC.delegate = self
+        viewD.delegate = self
+        viewE.delegate = self
+    }
+    
 	func setupViews() {
 		view.backgroundColor = .white
-		
-		viewA.backgroundColor = .lightGray
-		viewB.backgroundColor = .red
-		viewC.backgroundColor = .blue
-		viewD.backgroundColor = .yellow
-		viewE.backgroundColor = .green
 	}
 	
 	func addLabels() {
@@ -52,6 +58,12 @@ private extension ViewController {
 		addLabel(to: viewE, text: "E")
 	}
 	
+    func setupBottomLabel() {
+        bottomLabel.text = "Здесь будет название выбранной вью"
+        bottomLabel.font = UIFont.systemFont(ofSize: 15, weight: .bold)
+        bottomLabel.textColor = .red
+        bottomLabel.textAlignment = .center
+    }
 }
 
 // MARK: -> Private Methods
@@ -69,7 +81,6 @@ private extension ViewController {
 			label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 5)
 		])
 	}
-	
 }
 
 private extension ViewController {
@@ -79,6 +90,8 @@ private extension ViewController {
 		viewC.translatesAutoresizingMaskIntoConstraints = false
 		viewD.translatesAutoresizingMaskIntoConstraints = false
 		viewE.translatesAutoresizingMaskIntoConstraints = false
+        
+        bottomLabel.translatesAutoresizingMaskIntoConstraints = false
 		
 		NSLayoutConstraint.activate([
 			
@@ -106,7 +119,20 @@ private extension ViewController {
 			viewE.centerXAnchor.constraint(equalTo: viewC.centerXAnchor),
 			viewE.widthAnchor.constraint(equalToConstant: 80),
 			viewE.heightAnchor.constraint(equalToConstant: 120),
+            
+            bottomLabel.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -60),
+            bottomLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor)
 		])
 	}
+}
+
+extension ViewController: CustomViewDelegate {
+    func customViewDidTap(_ view: CustomView, foundViewName: String?) {
+        if let name = foundViewName {
+            bottomLabel.text = "Нажата: \(name)"
+        } else {
+            bottomLabel.text = "Нажата неизвестная вьюха"
+        }
+    }
 }
 
